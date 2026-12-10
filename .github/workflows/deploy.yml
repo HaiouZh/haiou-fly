@@ -1,0 +1,110 @@
+name: 构建并部署
+
+on:
+  schedule:
+    - cron: '0 19 * * 1' # 每周一 UTC 19:00 = 北京时间周二 03:00
+  workflow_dispatch:
+    inputs:
+      site:
+        description: '只构建这一个站（留空 = 全部）'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ids
+        env:
+          ONLY: ${{ github.event.inputs.site }}
+        run: |
+          ids=$(node -e "
+            const s = require('./sites.json').sites.filter(x => x.kind !== 'portal').map(x => x.id);
+            const only = process.env.ONLY;
+            if (only && !s.includes(only)) { console.error('没有这个站：' + only); process.exit(1); }
+            console.log(JSON.stringify(only ? [only] : s));
+          ")
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "本次构建：$ids"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          node -e "
+            const s = require('./sites.json').sites.find(x => x.id === '${{ matrix.id }}');
+            console.log('node=' + s.build.node);
+            console.log('project=' + s.pagesProject);
+          " >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.meta.outputs.node }}
+      - run: corepack enable
+      - name: 构建
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-site.mjs ${{ matrix.id }}
+      - id: ver
+        run: |
+          node -e "
+            const v = require('./out/${{ matrix.id }}.version.json');
+            console.log('sha=' + v.sha);
+            console.log('msg=' + v.repo + '@' + v.ref);
+          " >> "$GITHUB_OUTPUT"
+      - name: 部署到 Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4 pages deploy out/${{ matrix.id }}
+          --project-name ${{ steps.meta.outputs.project }}
+          --branch main
+          --commit-hash ${{ steps.ver.outputs.sha }}
+          --commit-message "${{ steps.ver.outputs.msg }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: version-${{ matrix.id }}
+          path: out/${{ matrix.id }}.version.json
+          retention-days: 7
+
+  portal:
+    needs: [plan, build]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: version-*
+          path: versions
+          merge-multiple: true
+      - name: 生成门户页
+        run: node portal/build.mjs --previous https://haiou.fly/versions.json --versions-dir versions
+      - name: 部署门户页
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy out/portal --project-name haiou-portal --branch main --commit-hash ${{ github.sha }} --commit-message "portal"
