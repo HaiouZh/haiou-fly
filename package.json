@@ -1,0 +1,12 @@
+{
+  "name": "haiou-fly",
+  "private": true,
+  "type": "module",
+  "description": "haiou.fly 杂货铺：按清单构建纯前端站点并直传 Cloudflare Pages",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

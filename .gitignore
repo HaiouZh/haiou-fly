@@ -1,0 +1,6 @@
+node_modules/
+work/
+out/
+.dispatch/
+docs_local/
+.wrangler/

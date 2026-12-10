@@ -1,0 +1,73 @@
+{
+  "sites": [
+    {
+      "id": "portal",
+      "title": "haiou.fly",
+      "desc": "门户页",
+      "subdomain": "haiou.fly",
+      "pagesProject": "haiou-portal",
+      "kind": "portal",
+      "license": "MIT",
+      "homepage": "https://github.com/HaiouZh/haiou-fly"
+    },
+    {
+      "id": "tools",
+      "title": "IT-Tools",
+      "desc": "开发者常用小工具合集：编解码、生成器、格式转换",
+      "subdomain": "tools.haiou.fly",
+      "pagesProject": "haiou-tools",
+      "kind": "upstream",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/CorentinTh/it-tools",
+      "upstream": { "repo": "CorentinTh/it-tools", "track": "branch" },
+      "build": { "node": "22", "install": "pnpm install --frozen-lockfile", "cmd": "pnpm build", "out": "dist" }
+    },
+    {
+      "id": "chef",
+      "title": "CyberChef",
+      "desc": "数据变换的瑞士军刀：加解密、编码、压缩、分析",
+      "subdomain": "chef.haiou.fly",
+      "pagesProject": "haiou-chef",
+      "kind": "upstream",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/gchq/CyberChef",
+      "upstream": { "repo": "gchq/CyberChef", "track": "release" },
+      "build": { "node": "24", "install": "npm ci", "cmd": "npx grunt prod", "out": "build/prod" }
+    },
+    {
+      "id": "ziwei",
+      "title": "紫微斗数",
+      "desc": "紫微斗数排盘、星曜知识库与古籍原文",
+      "subdomain": "ziwei.haiou.fly",
+      "pagesProject": "haiou-ziwei",
+      "kind": "upstream",
+      "license": "MIT",
+      "homepage": "https://github.com/Renhuai123/ziwei-doushu",
+      "upstream": { "repo": "Renhuai123/ziwei-doushu", "track": "branch" },
+      "build": { "node": "22", "install": "npm ci", "cmd": "npx next build", "out": "out" }
+    },
+    {
+      "id": "zhongguose",
+      "title": "中国传统色",
+      "desc": "中国传统颜色手册",
+      "subdomain": "zhongguose.haiou.fly",
+      "pagesProject": "haiou-zhongguose",
+      "kind": "upstream",
+      "license": "MIT",
+      "homepage": "https://github.com/zerosoul/chinese-colors",
+      "upstream": { "repo": "zerosoul/chinese-colors", "track": "branch" },
+      "build": { "node": "22", "install": "pnpm install --frozen-lockfile", "cmd": "pnpm build", "out": "dist" }
+    },
+    {
+      "id": "colors",
+      "title": "颜色名百科",
+      "desc": "三万多个英文颜色名：按名字搜、找最接近的命名色",
+      "subdomain": "colors.haiou.fly",
+      "pagesProject": "haiou-colors",
+      "kind": "own",
+      "license": "MIT（数据：meodai/color-names，MIT）",
+      "homepage": "https://github.com/meodai/color-names",
+      "build": { "node": "22", "cmd": "npm ci && node build.mjs", "out": "dist" }
+    }
+  ]
+}
