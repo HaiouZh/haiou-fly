@@ -1,0 +1,1 @@
+上游 zerosoul/chinese-colors @ 0e41f5f 的原文件副本，供补丁测试用。

@@ -11,7 +11,9 @@ import { checkOutput } from './lib/check-output.mjs';
 
 function run(cmd, cwd, env = {}) {
   console.log(`\n$ ${cmd}    (在 ${path.relative(ROOT, cwd) || '.'})`);
-  execSync(cmd, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+  // 上游的构建命令按 Linux shell 写（如 `NODE_OPTIONS=... vite build`）；Windows 本地用 Git Bash 跑，与 CI 一致
+  const shell = process.platform === 'win32' ? 'bash' : '/bin/sh';
+  execSync(cmd, { cwd, stdio: 'inherit', shell, env: { ...process.env, ...env } });
 }
 
 function warnNode(site) {

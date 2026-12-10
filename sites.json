@@ -44,6 +44,7 @@
       "license": "MIT",
       "homepage": "https://github.com/Renhuai123/ziwei-doushu",
       "upstream": { "repo": "Renhuai123/ziwei-doushu", "track": "branch" },
+      "patch": "patches/ziwei/apply.mjs",
       "build": { "node": "22", "install": "npm ci", "cmd": "npx next build", "out": "out" }
     },
     {
@@ -56,6 +57,7 @@
       "license": "MIT",
       "homepage": "https://github.com/zerosoul/chinese-colors",
       "upstream": { "repo": "zerosoul/chinese-colors", "track": "branch" },
+      "patch": "patches/zhongguose/apply.mjs",
       "build": { "node": "22", "install": "pnpm install --frozen-lockfile", "cmd": "pnpm build", "out": "dist" }
     },
     {
