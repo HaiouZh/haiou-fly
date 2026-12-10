@@ -4,3 +4,4 @@ out/
 .dispatch/
 docs_local/
 .wrangler/
+dist/
