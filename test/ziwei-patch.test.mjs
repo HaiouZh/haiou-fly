@@ -25,9 +25,20 @@ test('补丁后：静态导出、无搜索页、无条款页、换了隐私页�
   assert.equal(existsSync(path.join(dir, 'app/library/search')), false);
   assert.equal(existsSync(path.join(dir, 'app/terms')), false);
   assert.doesNotMatch(read(dir, 'app/page.tsx'), /\/terms/);
+  // 开源版内容库为空 → 知识库栏目整体去掉，古籍库入口保留
+  assert.equal(existsSync(path.join(dir, 'app/knowledge')), false);
+  assert.doesNotMatch(read(dir, 'app/page.tsx'), /href="\/knowledge"/);
+  assert.match(read(dir, 'app/page.tsx'), /href="\/library"/);
   assert.doesNotMatch(read(dir, 'app/sitemap.ts'), /\/terms/);
   assert.equal(read(dir, 'app/privacy/page.tsx'), readFileSync(path.join(here, '../patches/ziwei/privacy-page.tsx'), 'utf8'));
   assert.doesNotMatch(read(dir, 'app/layout.tsx'), /@vercel|<Analytics|<SpeedInsights|808FFC60/);
+  // 排盘后不再把命盘数据 POST 到 /api/*
+  for (const rel of ['components/InsightPanel.tsx', 'components/ChatPanel.tsx', 'app/heming/page.tsx']) {
+    assert.doesNotMatch(read(dir, rel), /\bfetch\(\s*['"`]\/api\//, rel);
+    assert.match(read(dir, rel), /status: 404/, rel);
+  }
+  assert.match(read(dir, 'app/robots.ts'), /export const dynamic = 'force-static'/);
+  assert.match(read(dir, 'app/sitemap.ts'), /export const dynamic = 'force-static'/);
   assert.match(read(dir, '.env.production.local'), /NEXT_PUBLIC_SITE_URL=https:\/\/ziwei\.haiou\.fly/);
 });
 

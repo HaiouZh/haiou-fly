@@ -49,7 +49,7 @@ async function main() {
     const head = execSync('git rev-parse HEAD', { cwd: workDir, encoding: 'utf8' }).trim();
     if (head !== sha) throw new Error(`检出的 ${head} 与解析出的 ${sha} 不一致`);
     version = { id, repo, ref, sha };
-    const env = { UPSTREAM_REPO: repo, UPSTREAM_SHA: sha };
+    const env = { UPSTREAM_REPO: repo, UPSTREAM_SHA: sha, NEXT_TELEMETRY_DISABLED: '1' };
     if (site.patch) run(`node "${path.join(ROOT, site.patch)}" "${workDir}"`, ROOT, env);
     run(site.build.install, workDir, env);
     run(site.build.cmd, workDir, env);

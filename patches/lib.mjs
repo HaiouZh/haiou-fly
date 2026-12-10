@@ -15,6 +15,7 @@ export function makePatcher(dir, log = console.log) {
     edit(rel, pattern, replacement, { optional = false } = {}) {
       const src = read(rel);
       const hit = typeof pattern === 'string' ? src.includes(pattern) : pattern.test(src);
+      if (pattern instanceof RegExp) pattern.lastIndex = 0; // 带 g 的正则 test 后会留下 lastIndex
       if (!hit) {
         if (optional) return log(`· 跳过（可选）：${rel} 里没有 ${pattern}`);
         throw new Error(`补丁锚点缺失：${rel} 里找不到 ${pattern}`);

@@ -1,1 +1,1 @@
-上游 Renhuai123/ziwei-doushu @ 6beea2f 的原文件副本（page.tsx 只取页脚片段），供补丁测试用。
+上游 Renhuai123/ziwei-doushu @ 6beea2f 的原文件副本（page.tsx 只取知识库入口与页脚片段），供补丁测试用。
