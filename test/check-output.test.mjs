@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, truncateSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { checkOutput } from '../scripts/lib/check-output.mjs';
+import { checkOutput, dropFiles } from '../scripts/lib/check-output.mjs';
+import { existsSync } from 'node:fs';
 
 function makeDir(t, nFiles) {
   const dir = mkdtempSync(path.join(tmpdir(), 'haiou-check-'));
@@ -19,6 +20,15 @@ test('正好 19000 个文件放行', (t) => {
 
 test('19001 个文件判失败，消息带实际数', (t) => {
   assert.throws(() => checkOutput(makeDir(t, 19001)), /19001/);
+});
+
+test('dropFiles 按文件名整名匹配：删 *.zip，不误删名字里带 zip 的 js', (t) => {
+  const dir = makeDir(t, 0);
+  for (const f of ['a.zip', 'sub/b.zip', 'zip.js', 'c.zip.js']) writeFileSync(path.join(dir, f), 'x');
+  const dropped = dropFiles(dir, ['*.zip']).map((p) => p.split(path.sep).join('/')).sort();
+  assert.deepEqual(dropped, ['a.zip', 'sub/b.zip']);
+  assert.equal(existsSync(path.join(dir, 'zip.js')), true);
+  assert.equal(existsSync(path.join(dir, 'c.zip.js')), true);
 });
 
 test('单文件 26 MiB 判失败，消息带文件名', (t) => {

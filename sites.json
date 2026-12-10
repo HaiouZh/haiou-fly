@@ -32,7 +32,7 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/gchq/CyberChef",
       "upstream": { "repo": "gchq/CyberChef", "track": "release" },
-      "build": { "node": "24", "install": "npm ci", "cmd": "npx grunt prod", "out": "build/prod" }
+      "build": { "node": "24", "install": "npm ci", "cmd": "npx grunt prod", "out": "build/prod", "drop": ["*.zip"] }
     },
     {
       "id": "ziwei",
@@ -58,7 +58,7 @@
       "homepage": "https://github.com/zerosoul/chinese-colors",
       "upstream": { "repo": "zerosoul/chinese-colors", "track": "branch" },
       "patch": "patches/zhongguose/apply.mjs",
-      "build": { "node": "22", "install": "pnpm install --frozen-lockfile", "cmd": "pnpm build", "out": "dist" }
+      "build": { "node": "22", "install": "corepack pnpm@9 install --frozen-lockfile", "cmd": "corepack pnpm@9 build", "out": "dist" }
     },
     {
       "id": "colors",

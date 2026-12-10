@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, getSite } from './lib/sites.mjs';
 import { resolveRef, githubClient } from './lib/resolve-ref.mjs';
-import { checkOutput } from './lib/check-output.mjs';
+import { checkOutput, dropFiles } from './lib/check-output.mjs';
 
 function run(cmd, cwd, env = {}) {
   console.log(`\n$ ${cmd}    (在 ${path.relative(ROOT, cwd) || '.'})`);
@@ -62,6 +62,8 @@ async function main() {
   }
 
   const built = path.join(workDir, site.build.out);
+  const dropped = dropFiles(built, site.build.drop);
+  if (dropped.length) console.log(`按清单删掉 ${dropped.length} 个文件：${dropped.join(', ')}`);
   const report = checkOutput(built);
   console.log(`产物检查通过：${report.files} 个文件，最大 ${report.largest.path}（${report.largest.bytes} 字节）`);
   cpSync(built, outDir, { recursive: true });

@@ -33,6 +33,9 @@ export function validateSites(sites) {
       if (s.upstream.pin != null) need(s, s.upstream, 'pin', 'upstream.pin');
       for (const f of ['node', 'install', 'cmd', 'out']) need(s, s.build, f, `build.${f}`);
     }
+    if (s.build?.drop != null && !(Array.isArray(s.build.drop) && s.build.drop.every((g) => typeof g === 'string' && g))) {
+      throw new Error(`sites.json: 站点 ${s.id} 的 build.drop 必须是非空字符串数组`);
+    }
     if (s.kind === 'own') {
       for (const f of ['node', 'cmd', 'out']) need(s, s.build, f, `build.${f}`);
     }
