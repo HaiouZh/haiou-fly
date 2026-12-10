@@ -1,0 +1,8 @@
+{
+  "name": "haiou-colors",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "color-name-list": "14.86.0"
+  }
+}
