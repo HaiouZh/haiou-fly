@@ -26,7 +26,7 @@ haiou.fly 上挂一批纯前端站点。一个仓库按清单 `sites.json` 构�
 1. 只收纯前端、许可证允许再分发的项目。
 2. 在 `sites.json` 加一项：上游项目写 `kind: "upstream"`、`upstream.repo`、`upstream.track`（`release` 或 `branch`，**显式写**，不要按「有没有 tag」猜：有的项目 release 是数据集或早已停更）、`build`；自制站写 `kind: "own"`，代码放 `own/<id>/`。
 3. 需要改上游才能静态导出的，写 `patches/<id>/apply.mjs`，并在清单里填 `patch`。补丁找不到锚点必须报错退出。
-4. 本地 `node scripts/build-site.mjs <id>` 跑通，再跑一次 `node scripts/cf-setup.mjs` 建 Pages 项目、绑域名、建 DNS。
+4. 本地 `node scripts/build-site.mjs <id>` 跑通，推送后在 GitHub Actions 手动跑一次「一次性接线」workflow（建 Pages 项目、绑域名、建 DNS），再跑「构建并部署」。
 
 ## 临时钉住某个站的版本
 
@@ -38,3 +38,7 @@ haiou.fly 上挂一批纯前端站点。一个仓库按清单 `sites.json` 构�
 2. 在 Cloudflare 删掉对应的 Pages 项目（会一并解绑自定义域名）。
 3. 在 haiou.fly 的 DNS 里删掉那条 CNAME。
 4. `infra/docs/sites.md` 删掉那一行。
+
+## 令牌
+
+仓库 secret 两个：`CLOUDFLARE_API_TOKEN`（专用令牌，权限 Account › Cloudflare Pages › Edit；Zone › Zone › Read 与 Zone › DNS › Edit，范围只限 haiou.fly）、`CLOUDFLARE_ACCOUNT_ID`。令牌只存在 GitHub secret 里，本机不需要；登记在 `infra/docs/cloudflare-tokens.md`。
